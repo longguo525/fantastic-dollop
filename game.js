@@ -4,6 +4,7 @@ let playerScore = 0;
 let computerScore = 0;
 let currentDifficulty = 'medium';
 let gameLoopStarted = false;
+let ballSpeedMultiplier = 1.0; // Ball speed multiplier (1-5x)
 
 // Canvas and context will be initialized after DOM loads
 let canvas = null;
@@ -13,7 +14,7 @@ let ctx = null;
 const paddleHeight = 80;
 const paddleWidth = 10;
 const ballSize = 5;
-const ballSpeed = 4;
+const ballSpeed = 4; // Base speed
 
 // Difficulty settings
 const difficultySettings = {
@@ -55,6 +56,16 @@ const keys = {
 // Mouse input
 let mouseY = 0;
 
+// Update ball speed display
+window.updateBallSpeedDisplay = function() {
+    const slider = document.getElementById('ballSpeedSlider');
+    ballSpeedMultiplier = parseFloat(slider.value);
+    document.getElementById('speedValue').textContent = ballSpeedMultiplier.toFixed(1) + 'x';
+    if (document.getElementById('currentSpeedDisplay')) {
+        document.getElementById('currentSpeedDisplay').textContent = ballSpeedMultiplier.toFixed(1) + 'x';
+    }
+};
+
 // Initialize game objects after DOM is ready
 function initializeGame() {
     canvas = document.getElementById('gameCanvas');
@@ -81,10 +92,10 @@ function initializeGame() {
     ball = {
         x: canvas.width / 2,
         y: canvas.height / 2,
-        dx: ballSpeed,
-        dy: ballSpeed,
+        dx: ballSpeed * ballSpeedMultiplier,
+        dy: ballSpeed * ballSpeedMultiplier,
         size: ballSize,
-        maxSpeed: 7
+        maxSpeed: 7 * ballSpeedMultiplier
     };
     
     setupEventListeners();
@@ -126,10 +137,15 @@ window.startGame = function(difficulty) {
     computer.speed = currentSettings.aiSpeed;
     player.speed = 6 * currentSettings.playerSpeedBonus;
     
+    // Get ball speed multiplier from slider
+    const slider = document.getElementById('ballSpeedSlider');
+    ballSpeedMultiplier = parseFloat(slider.value);
+    
     // Show game container, hide menu
     document.getElementById('difficultyMenu').style.display = 'none';
     document.getElementById('gameContainer').style.display = 'block';
     document.getElementById('difficultyDisplay').textContent = `难度: ${currentSettings.name}`;
+    document.getElementById('currentSpeedDisplay').textContent = ballSpeedMultiplier.toFixed(1) + 'x';
     
     // Initialize game if not already done
     if (!canvas) {
@@ -203,7 +219,7 @@ function updateBall() {
         ball.x = player.x + player.width + ball.size;
         const deltaY = (player.y + paddleHeight / 2) - ball.y;
         ball.dy += deltaY * 0.05;
-        ball.dx += 0.5;
+        ball.dx += 0.5 * ballSpeedMultiplier;
     }
 
     if (checkPaddleCollision(computer)) {
@@ -211,7 +227,7 @@ function updateBall() {
         ball.x = computer.x - ball.size;
         const deltaY = (computer.y + paddleHeight / 2) - ball.y;
         ball.dy += deltaY * 0.05;
-        ball.dx -= 0.5;
+        ball.dx -= 0.5 * ballSpeedMultiplier;
     }
 
     // Cap ball speed
@@ -249,8 +265,9 @@ function resetBall() {
     
     ball.x = canvas.width / 2;
     ball.y = canvas.height / 2;
-    ball.dx = ballSpeed * (Math.random() > 0.5 ? 1 : -1);
-    ball.dy = ballSpeed * (Math.random() * 2 - 1);
+    ball.dx = (ballSpeed * ballSpeedMultiplier) * (Math.random() > 0.5 ? 1 : -1);
+    ball.dy = (ballSpeed * ballSpeedMultiplier) * (Math.random() * 2 - 1);
+    ball.maxSpeed = 7 * ballSpeedMultiplier;
     gameRunning = false;
 }
 
@@ -320,8 +337,10 @@ function gameLoop() {
 // Wait for DOM to be ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-        // DOM is ready, but we'll initialize canvas when game starts
+        // DOM is ready, initialize speed display
+        window.updateBallSpeedDisplay();
     });
 } else {
     // DOM is already ready
+    window.updateBallSpeedDisplay();
 }

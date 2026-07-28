@@ -29,6 +29,19 @@
                     <span class="difficulty-desc">AI反应迅速，很难赢</span>
                 </button>
             </div>
+            
+            <!-- Ball Speed Control -->
+            <div class="speed-control">
+                <h3>⚡ 球速倍数</h3>
+                <div class="speed-slider-container">
+                    <span class="speed-label">1x</span>
+                    <input type="range" id="ballSpeedSlider" class="speed-slider" min="1" max="5" value="1" step="0.5" oninput="window.updateBallSpeedDisplay()">
+                    <span class="speed-label">5x</span>
+                </div>
+                <div class="speed-display">
+                    <span id="speedValue">1.0x</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -49,6 +62,7 @@
                 <p id="computerScore">0</p>
             </div>
         </div>
+        <div class="speed-info">⚡ 球速: <span id="currentSpeedDisplay">1.0x</span></div>
         <canvas id="gameCanvas" width="800" height="400"></canvas>
         <div class="controls">
             <p>⌨️ 玩家控制: 鼠标或 ↑↓ 方向键</p>
