@@ -11,6 +11,31 @@ const ballSpeed = 4;
 let gameRunning = false;
 let playerScore = 0;
 let computerScore = 0;
+let currentDifficulty = 'medium';
+
+// Difficulty settings
+const difficultySettings = {
+    easy: {
+        name: '简单',
+        aiSpeed: 2.5,
+        aiReactionZone: 60,
+        playerSpeedBonus: 1.5
+    },
+    medium: {
+        name: '中等',
+        aiSpeed: 5,
+        aiReactionZone: 35,
+        playerSpeedBonus: 1
+    },
+    hard: {
+        name: '困难',
+        aiSpeed: 6.5,
+        aiReactionZone: 20,
+        playerSpeedBonus: 0.8
+    }
+};
+
+let currentSettings = difficultySettings.medium;
 
 // Paddle objects
 const player = {
@@ -71,6 +96,33 @@ document.addEventListener('mousemove', (e) => {
     mouseY = e.clientY - rect.top;
 });
 
+// Start game with difficulty
+function startGame(difficulty) {
+    currentDifficulty = difficulty;
+    currentSettings = difficultySettings[difficulty];
+    computer.speed = currentSettings.aiSpeed;
+    player.speed = 6 * currentSettings.playerSpeedBonus;
+    
+    // Show game container, hide menu
+    document.getElementById('difficultyMenu').style.display = 'none';
+    document.getElementById('gameContainer').style.display = 'block';
+    document.getElementById('difficultyDisplay').textContent = `难度: ${currentSettings.name}`;
+    
+    // Reset game
+    resetBall();
+    playerScore = 0;
+    computerScore = 0;
+    document.getElementById('playerScore').textContent = '0';
+    document.getElementById('computerScore').textContent = '0';
+}
+
+// Back to menu
+function backToMenu() {
+    gameRunning = false;
+    document.getElementById('difficultyMenu').style.display = 'flex';
+    document.getElementById('gameContainer').style.display = 'none';
+}
+
 // Update player paddle position
 function updatePlayer() {
     // Use mouse input
@@ -90,10 +142,11 @@ function updatePlayer() {
 function updateComputer() {
     const computerCenter = computer.y + computer.height / 2;
     const ballCenter = ball.y;
+    const reactionZone = currentSettings.aiReactionZone;
 
-    if (computerCenter < ballCenter - 35) {
+    if (computerCenter < ballCenter - reactionZone) {
         computer.y = Math.min(canvas.height - computer.height, computer.y + computer.speed);
-    } else if (computerCenter > ballCenter + 35) {
+    } else if (computerCenter > ballCenter + reactionZone) {
         computer.y = Math.max(0, computer.y - computer.speed);
     }
 }
@@ -197,7 +250,7 @@ function drawGameStatus() {
     ctx.font = '20px Arial';
     ctx.textAlign = 'center';
     if (!gameRunning) {
-        ctx.fillText('Press SPACE to start', canvas.width / 2, 30);
+        ctx.fillText('按 SPACE 开始游戏', canvas.width / 2, 30);
     }
 }
 
