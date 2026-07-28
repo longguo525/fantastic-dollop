@@ -10,18 +10,21 @@
     <!-- Difficulty Menu -->
     <div id="difficultyMenu" class="menu">
         <div class="menu-content">
-            <h1>PONG GAME</h1>
+            <h1>🎮 PONG GAME</h1>
             <h2>选择难度</h2>
             <div class="difficulty-buttons">
-                <button class="difficulty-btn" onclick="startGame('easy')">
+                <button class="difficulty-btn easy" onclick="window.startGame('easy')">
+                    <span class="difficulty-icon">🟢</span>
                     <span class="difficulty-name">简单</span>
                     <span class="difficulty-desc">AI速度慢，反应迟钝</span>
                 </button>
-                <button class="difficulty-btn" onclick="startGame('medium')">
+                <button class="difficulty-btn medium" onclick="window.startGame('medium')">
+                    <span class="difficulty-icon">🟡</span>
                     <span class="difficulty-name">中等</span>
                     <span class="difficulty-desc">平衡的游戏体验</span>
                 </button>
-                <button class="difficulty-btn" onclick="startGame('hard')">
+                <button class="difficulty-btn hard" onclick="window.startGame('hard')">
+                    <span class="difficulty-icon">🔴</span>
                     <span class="difficulty-name">困难</span>
                     <span class="difficulty-desc">AI反应迅速，很难赢</span>
                 </button>
@@ -32,24 +35,24 @@
     <!-- Game Container -->
     <div id="gameContainer" class="container" style="display: none;">
         <div class="game-header">
-            <h1>PONG GAME</h1>
-            <button id="backBtn" class="back-btn" onclick="backToMenu()">← 返回菜单</button>
+            <h1>🎮 PONG GAME</h1>
+            <button id="backBtn" class="back-btn" onclick="window.backToMenu()">← 返回菜单</button>
         </div>
         <div class="scoreboard">
             <div class="score">
-                <h2>Player</h2>
+                <h2>🎯 Player</h2>
                 <p id="playerScore">0</p>
             </div>
             <div class="difficulty-display" id="difficultyDisplay"></div>
             <div class="score">
-                <h2>Computer</h2>
+                <h2>🤖 Computer</h2>
                 <p id="computerScore">0</p>
             </div>
         </div>
         <canvas id="gameCanvas" width="800" height="400"></canvas>
         <div class="controls">
-            <p>玩家控制: 鼠标或 ↑↓ 方向键</p>
-            <p>按 <strong>SPACE</strong> 开始/暂停游戏</p>
+            <p>⌨️ 玩家控制: 鼠标或 ↑↓ 方向键</p>
+            <p>⏯️ 按 <strong>SPACE</strong> 开始/暂停游戏</p>
         </div>
     </div>
 

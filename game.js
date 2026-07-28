@@ -1,17 +1,19 @@
-// Canvas setup
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+// Game state
+let gameRunning = false;
+let playerScore = 0;
+let computerScore = 0;
+let currentDifficulty = 'medium';
+let gameLoopStarted = false;
+
+// Canvas and context will be initialized after DOM loads
+let canvas = null;
+let ctx = null;
 
 // Game variables
 const paddleHeight = 80;
 const paddleWidth = 10;
 const ballSize = 5;
 const ballSpeed = 4;
-
-let gameRunning = false;
-let playerScore = 0;
-let computerScore = 0;
-let currentDifficulty = 'medium';
 
 // Difficulty settings
 const difficultySettings = {
@@ -38,32 +40,9 @@ const difficultySettings = {
 let currentSettings = difficultySettings.medium;
 
 // Paddle objects
-const player = {
-    x: 10,
-    y: canvas.height / 2 - paddleHeight / 2,
-    width: paddleWidth,
-    height: paddleHeight,
-    dy: 0,
-    speed: 6
-};
-
-const computer = {
-    x: canvas.width - paddleWidth - 10,
-    y: canvas.height / 2 - paddleHeight / 2,
-    width: paddleWidth,
-    height: paddleHeight,
-    speed: 5
-};
-
-// Ball object
-let ball = {
-    x: canvas.width / 2,
-    y: canvas.height / 2,
-    dx: ballSpeed,
-    dy: ballSpeed,
-    size: ballSize,
-    maxSpeed: 7
-};
+let player = {};
+let computer = {};
+let ball = {};
 
 // Keyboard input
 const keys = {
@@ -74,30 +53,74 @@ const keys = {
 };
 
 // Mouse input
-let mouseY = canvas.height / 2;
+let mouseY = 0;
 
-// Event listeners
-document.addEventListener('keydown', (e) => {
-    if (e.key === ' ') {
-        e.preventDefault();
-        gameRunning = !gameRunning;
+// Initialize game objects after DOM is ready
+function initializeGame() {
+    canvas = document.getElementById('gameCanvas');
+    ctx = canvas.getContext('2d');
+    mouseY = canvas.height / 2;
+    
+    player = {
+        x: 10,
+        y: canvas.height / 2 - paddleHeight / 2,
+        width: paddleWidth,
+        height: paddleHeight,
+        dy: 0,
+        speed: 6
+    };
+    
+    computer = {
+        x: canvas.width - paddleWidth - 10,
+        y: canvas.height / 2 - paddleHeight / 2,
+        width: paddleWidth,
+        height: paddleHeight,
+        speed: 5
+    };
+    
+    ball = {
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        dx: ballSpeed,
+        dy: ballSpeed,
+        size: ballSize,
+        maxSpeed: 7
+    };
+    
+    setupEventListeners();
+    
+    if (!gameLoopStarted) {
+        gameLoopStarted = true;
+        gameLoop();
     }
-    if (e.key === 'ArrowUp' || e.key === 'w') keys.ArrowUp = true;
-    if (e.key === 'ArrowDown' || e.key === 's') keys.ArrowDown = true;
-});
+}
 
-document.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowUp' || e.key === 'w') keys.ArrowUp = false;
-    if (e.key === 'ArrowDown' || e.key === 's') keys.ArrowDown = false;
-});
-
-document.addEventListener('mousemove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    mouseY = e.clientY - rect.top;
-});
+// Setup all event listeners
+function setupEventListeners() {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === ' ') {
+            e.preventDefault();
+            if (canvas) gameRunning = !gameRunning;
+        }
+        if (e.key === 'ArrowUp' || e.key === 'w') keys.ArrowUp = true;
+        if (e.key === 'ArrowDown' || e.key === 's') keys.ArrowDown = true;
+    });
+    
+    document.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w') keys.ArrowUp = false;
+        if (e.key === 'ArrowDown' || e.key === 's') keys.ArrowDown = false;
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (canvas) {
+            const rect = canvas.getBoundingClientRect();
+            mouseY = e.clientY - rect.top;
+        }
+    });
+}
 
 // Start game with difficulty
-function startGame(difficulty) {
+window.startGame = function(difficulty) {
     currentDifficulty = difficulty;
     currentSettings = difficultySettings[difficulty];
     computer.speed = currentSettings.aiSpeed;
@@ -108,23 +131,30 @@ function startGame(difficulty) {
     document.getElementById('gameContainer').style.display = 'block';
     document.getElementById('difficultyDisplay').textContent = `难度: ${currentSettings.name}`;
     
+    // Initialize game if not already done
+    if (!canvas) {
+        initializeGame();
+    }
+    
     // Reset game
     resetBall();
     playerScore = 0;
     computerScore = 0;
     document.getElementById('playerScore').textContent = '0';
     document.getElementById('computerScore').textContent = '0';
-}
+};
 
 // Back to menu
-function backToMenu() {
+window.backToMenu = function() {
     gameRunning = false;
     document.getElementById('difficultyMenu').style.display = 'flex';
     document.getElementById('gameContainer').style.display = 'none';
-}
+};
 
 // Update player paddle position
 function updatePlayer() {
+    if (!canvas) return;
+    
     // Use mouse input
     const targetY = mouseY - paddleHeight / 2;
     player.y = Math.max(0, Math.min(canvas.height - paddleHeight, targetY));
@@ -140,6 +170,8 @@ function updatePlayer() {
 
 // Update computer paddle (AI)
 function updateComputer() {
+    if (!canvas) return;
+    
     const computerCenter = computer.y + computer.height / 2;
     const ballCenter = ball.y;
     const reactionZone = currentSettings.aiReactionZone;
@@ -153,13 +185,14 @@ function updateComputer() {
 
 // Update ball position
 function updateBall() {
+    if (!canvas) return;
+    
     ball.x += ball.dx;
     ball.y += ball.dy;
 
     // Top and bottom wall collision
     if (ball.y - ball.size < 0 || ball.y + ball.size > canvas.height) {
         ball.dy = -ball.dy;
-        // Keep ball in bounds
         if (ball.y - ball.size < 0) ball.y = ball.size;
         if (ball.y + ball.size > canvas.height) ball.y = canvas.height - ball.size;
     }
@@ -168,19 +201,17 @@ function updateBall() {
     if (checkPaddleCollision(player)) {
         ball.dx = Math.abs(ball.dx);
         ball.x = player.x + player.width + ball.size;
-        // Add spin based on paddle position
         const deltaY = (player.y + paddleHeight / 2) - ball.y;
         ball.dy += deltaY * 0.05;
-        ball.dx += 0.5; // Increase speed gradually
+        ball.dx += 0.5;
     }
 
     if (checkPaddleCollision(computer)) {
         ball.dx = -Math.abs(ball.dx);
         ball.x = computer.x - ball.size;
-        // Add spin based on paddle position
         const deltaY = (computer.y + paddleHeight / 2) - ball.y;
         ball.dy += deltaY * 0.05;
-        ball.dx -= 0.5; // Increase speed gradually
+        ball.dx -= 0.5;
     }
 
     // Cap ball speed
@@ -214,6 +245,8 @@ function checkPaddleCollision(paddle) {
 
 // Reset ball to center
 function resetBall() {
+    if (!canvas) return;
+    
     ball.x = canvas.width / 2;
     ball.y = canvas.height / 2;
     ball.dx = ballSpeed * (Math.random() > 0.5 ? 1 : -1);
@@ -256,6 +289,11 @@ function drawGameStatus() {
 
 // Main game loop
 function gameLoop() {
+    if (!canvas || !ctx) {
+        requestAnimationFrame(gameLoop);
+        return;
+    }
+    
     // Clear canvas
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -273,11 +311,17 @@ function gameLoop() {
         updateComputer();
         updateBall();
     } else {
-        updatePlayer(); // Still allow paddle movement when paused
+        updatePlayer();
     }
 
     requestAnimationFrame(gameLoop);
 }
 
-// Start the game loop
-gameLoop();
+// Wait for DOM to be ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        // DOM is ready, but we'll initialize canvas when game starts
+    });
+} else {
+    // DOM is already ready
+}
