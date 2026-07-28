@@ -7,13 +7,40 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>PONG GAME</h1>
+    <!-- Difficulty Menu -->
+    <div id="difficultyMenu" class="menu">
+        <div class="menu-content">
+            <h1>PONG GAME</h1>
+            <h2>选择难度</h2>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn" onclick="startGame('easy')">
+                    <span class="difficulty-name">简单</span>
+                    <span class="difficulty-desc">AI速度慢，反应迟钝</span>
+                </button>
+                <button class="difficulty-btn" onclick="startGame('medium')">
+                    <span class="difficulty-name">中等</span>
+                    <span class="difficulty-desc">平衡的游戏体验</span>
+                </button>
+                <button class="difficulty-btn" onclick="startGame('hard')">
+                    <span class="difficulty-name">困难</span>
+                    <span class="difficulty-desc">AI反应迅速，很难赢</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer" class="container" style="display: none;">
+        <div class="game-header">
+            <h1>PONG GAME</h1>
+            <button id="backBtn" class="back-btn" onclick="backToMenu()">← 返回菜单</button>
+        </div>
         <div class="scoreboard">
             <div class="score">
                 <h2>Player</h2>
                 <p id="playerScore">0</p>
             </div>
+            <div class="difficulty-display" id="difficultyDisplay"></div>
             <div class="score">
                 <h2>Computer</h2>
                 <p id="computerScore">0</p>
@@ -21,10 +48,11 @@
         </div>
         <canvas id="gameCanvas" width="800" height="400"></canvas>
         <div class="controls">
-            <p>Player Controls: Mouse or ↑↓ Arrow Keys</p>
-            <p>Press <strong>SPACE</strong> to start/pause the game</p>
+            <p>玩家控制: 鼠标或 ↑↓ 方向键</p>
+            <p>按 <strong>SPACE</strong> 开始/暂停游戏</p>
         </div>
     </div>
+
     <script src="game.js"></script>
 </body>
 </html>
